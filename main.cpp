@@ -4,6 +4,7 @@
 #include <vector>
 #include <bitset>
 #include <set>
+#include <chrono>
 
 using namespace std;
 
@@ -214,67 +215,61 @@ int FifthTask() {
 int SixthTask() {
     srand(time(NULL));
 
-    std::ofstream outputFile("input.txt");
-    if (!outputFile) {
-        std::cerr << "Error can`t open input file for writing.\n";
-        return 1;
-    }
-
     const int MIN_VALUE = 1000000;
-    const int NUM_COUNT = 10;
+    const int NUM_COUNT = 100;
     const int MAX_VALUE = 9999999;
     const int BIT_ARRAY_SIZE = MAX_VALUE - MIN_VALUE + 1;
 
     std::vector<int> uniqueNumbers;
-    std::vector<bool> bitArray(BIT_ARRAY_SIZE, false);
+    std::vector<char> bitArray(BIT_ARRAY_SIZE, 0);
+
+    auto setBit = [&](int number) {
+        int index = (number - MIN_VALUE) >> 3;
+        int bitPos = (number - MIN_VALUE) & 7;
+        bitArray[index] |= (1 << bitPos);
+    };
+
+    auto checkBit = [&](int number) -> bool {
+        int index = (number - MIN_VALUE) >> 3;
+        int bitPos = (number - MIN_VALUE) & 7;
+        return bitArray[index] & (1 << bitPos);
+    };
 
     while (uniqueNumbers.size() < NUM_COUNT) {
-        int randomNum = rand() % (MAX_VALUE - MIN_VALUE + 1) + MIN_VALUE;
-        uniqueNumbers.push_back(randomNum);
-    }
-
-    for (const int& num : uniqueNumbers) {
-        outputFile << num << "\n";
-    }
-    outputFile.close();
-
-    std::ifstream inputFile("input.txt");
-    if (!inputFile) {
-        std::cerr << "Error can`t open input file.\n";
-        return 1;
-    }
-
-    int num;
-    while (inputFile >> num) {
-        if (num >= MIN_VALUE && num <= MAX_VALUE) {
-            bitArray[num - MIN_VALUE] = true;
+        int randomNumber = MIN_VALUE + (rand() & (MAX_VALUE - MIN_VALUE));
+        if (!checkBit(randomNumber)) {
+            uniqueNumbers.push_back(randomNumber);
+            setBit(randomNumber);
         }
     }
-    inputFile.close();
 
-    std::ofstream outputFile2("output.txt");
-    if (!outputFile2) {
-        std::cerr << "Error can`t open output file.\n";
-        return 1;
+    cout<<"Numbers: ";
+    for (int num : uniqueNumbers) {
+        cout << num << " ";
     }
+    cout<<endl;
 
-    for (int i = 0; i < BIT_ARRAY_SIZE; ++i) {
-        if (bitArray[i]) {
-            outputFile2 << (i + MIN_VALUE) << "\n";
+    cout<<"Sorted numbers: ";
+    auto start = chrono::high_resolution_clock::now();
+    for (int i = MIN_VALUE; i <= MAX_VALUE; ++i) {
+        if (checkBit(i)) {
+            cout << i << " ";
         }
     }
-    outputFile2.close();
+    auto end = chrono::high_resolution_clock::now();
+
+    cout<<endl<<"Time need for sort: "<<chrono::duration<double>(end-start).count()<<" sec."<<endl;
 
     std::cout << "Completed.";
     return 0;
 }
 
 int main() {
-    // FirstTask();
-    // SecondTask();
-    // ThirdTask();
-    // FourthTask();
-    // FifthTask();
-    SixthTask();
+    FirstTask();
+//    SecondTask();
+//    ThirdTask();
+//    FourthTask();
+//    FifthTask();
+//    SixthTask();
     return 0;
 }
