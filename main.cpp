@@ -270,11 +270,11 @@ int SixthTask() {
 }
 
 int main() {
-    // FirstTask();
+    FirstTask();
     // SecondTask();
     // ThirdTask();
     // FourthTask();
     // FifthTask();
-    SixthTask();
+    // SixthTask();
     return 0;
 }
